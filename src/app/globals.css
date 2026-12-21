@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+}
+
+body {
+  background-color: #faf6f0;
+  background-image: radial-gradient(circle at 12% 8%, rgba(206, 219, 198, 0.35), transparent 40%),
+    radial-gradient(circle at 88% 15%, rgba(235, 214, 191, 0.32), transparent 42%);
+  background-attachment: fixed;
+}
+
+/* Soft warm scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8cfc2;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #bfb3a2;
+}

@@ -6,14 +6,29 @@ export interface BookSourceMeta {
 }
 
 /**
- * Drop her TCM book details and excerpts here once she shares them.
- * Everything in the system prompt and summary card automatically references this object.
+ * Grounded reference map for Dr. Lily Choi & Bess Koutroumanis's book
+ * "Heal Yourself with Traditional Chinese Medicine" (Page Street Publishing).
+ * Contains concise chapter/page pointers and structural summaries (no verbatim book text).
  */
 export const BOOK_SOURCE: BookSourceMeta = {
-  title: "Your TCM Reference Book (placeholder — ready for her book)",
-  author: "To be added",
-  notesReady: false,
-  customNotes: "",
+  title: "Heal Yourself with Traditional Chinese Medicine",
+  author: "Dr. Lily Choi, L.Ac, D.Ac & Bess Koutroumanis",
+  notesReady: true,
+  customNotes: `Book Structure & Page Reference Map (for guiding her back to the exact section in her copy):
+- Core Philosophy (Ch. 1, p. 13–19): "We Are Mini Universes" (seasonal/environmental harmony), "Root vs. Branch Approach" (address root imbalance rather than masking symptoms), Prevention Is the Best Medicine, and daily warmth habits (warm breakfasts like congee, dressing warmly, not leaving the house with wet hair).
+- Body Framework (Ch. 2, p. 20–67): Yin & Yang (p. 21), Three Treasures: Jing, Shen, Qi & Blood (p. 26), Five-Element Organ Systems — Liver (p. 34), Heart (p. 40), Spleen (p. 43), Lung (p. 48), Kidney (p. 53), Meridian System (p. 57).
+- Root Causes of Illness (Ch. 3, p. 68–77): Six Evils (external weather/environment factors, p. 69) and Seven Emotions (emotional-organ links, p. 72).
+- Gentle Healing Methods (Ch. 4, p. 78–86): Acupuncture (p. 79), Acupressure (p. 80), Gua Sha (p. 81), Chinese Herbal Formulas (p. 82), Meditation & Qigong (p. 84).
+- Common Conditions Index (Ch. 5, p. 89–183):
+  • Acid Reflux (p. 90) · Acne & Skin (p. 94) · Allergies (p. 98) · Anxiety (p. 103) · Arthritis (p. 107)
+  • Candida & Parasites (p. 112) · Cold Hands & Feet (p. 117) · Constipation (p. 120) · Digestive Issues (p. 124)
+  • Fatty Liver (p. 127) · Hair Loss & Gray Hair (p. 131) · Headaches & Migraines (p. 136) · Insomnia (p. 148)
+  • Memory Loss (p. 154) · Menopause (p. 158) · Osteoporosis (p. 164) · Painful Periods (p. 166)
+  • Stress (p. 169) · Tinnitus (p. 173) · Vertigo (p. 177) · Fertility (p. 162 / p. 181)
+- Recipes & Healing Teas (Ch. 6, p. 184–228):
+  • Everyday Foundations: Congee (p. 187), Special Sauté for Vegetables (p. 191), Rice Water (p. 195), Beef Bone Broth (p. 199), Chicken Bone Broth (p. 201).
+  • Signature Healing Teas: Dr. Lily's Famous Ginger Power Tea (p. 204), Booster and Builder Tea (p. 206), Calming and Cooling Tea (p. 208), Light as a Feather Tea (p. 210).
+  • Featured Herbs (p. 212–228): Astragalus (p. 212), Du Zhong (p. 214), Ginger (p. 216), Goji Berries (p. 218), Mulberries (p. 220), San Qi (p. 222), Schisandra (p. 224), Self-Heal (p. 227).`,
 };
 
 export interface TcmPatternEntry {
@@ -53,18 +68,18 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "How is your energy in the morning, and do you ever get lower back achiness?",
     ],
     foodsToFavor: [
-      "Warm, slow-cooked meals (congee, soups, stews)",
+      "Warm congee for breakfast and slow-cooked soups/broths",
       "Root vegetables like sweet potato, carrot, and squash",
       "Warming spices in cooking: fresh ginger, cinnamon, scallion, black pepper",
-      "Oats, walnuts, chestnuts, and dates (jujubes)",
+      "Oats, walnuts, chestnuts, and red dates (jujubes)",
     ],
     teasAndWarmers: [
-      "Fresh ginger & jujube date tea in the morning",
+      "Dr. Lily's Famous Ginger Power Tea (p. 204)",
       "Warm cinnamon-infused water or roasted barley tea",
       "Warm water with a tiny pinch of ginger instead of iced water",
     ],
     dailyHabits: [
-      "Keep lower back, belly, and ankles covered—especially in AC or wind",
+      "Keep lower back, belly, neck, and ankles covered—never go out with wet hair",
       "Soak feet in warm water for 10–15 minutes before bed",
       "Choose gentle, warming movement (brisk walk, light qigong) over exhausting sweat sessions",
     ],
@@ -74,7 +89,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Walking barefoot on cold tile floors",
     ],
     bookConceptHook:
-      "Yin–Yang balance, Kidney/Spleen Yang warmth, and warming vs. cooling food energetics",
+      "Cold Hands & Feet (p. 117), Yin & Yang (p. 21), Kidney System (p. 53), and Dr. Lily's Famous Ginger Power Tea (p. 204)",
   },
   {
     id: "qi-deficiency",
@@ -97,18 +112,18 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "When you rest, do you feel noticeably better or still drained?",
     ],
     foodsToFavor: [
-      "Easy-to-digest cooked grains: rice congee, millet, oats",
+      "Warm morning congee (p. 187), rice water (p. 195), and easy-to-digest cooked grains",
       "Naturally sweet, grounding veggies: squash, sweet potato, carrots, mushrooms",
-      "Warm broths with chicken or tofu and gentle herbs like ginger",
+      "Chicken or beef bone broth (p. 198–201) with gentle ginger",
     ],
     teasAndWarmers: [
-      "Warm jujube (red date) tea",
-      "Mild roasted rice or barley tea after meals",
-      "Warm ginger water if digestion feels sluggish",
+      "Booster and Builder Tea (p. 206)",
+      "Warm jujube (red date) or roasted rice tea after meals",
+      "Mild ginger water if digestion feels sluggish",
     ],
     dailyHabits: [
       "Eat regular, unhurried warm meals—avoid working straight through lunch",
-      "Chew thoroughly so digestion does less heavy lifting",
+      "Chew thoroughly so your Spleen system does less heavy lifting",
       "Protect a gentle wind-down and consistent bedtime",
     ],
     thingsToEaseBackOn: [
@@ -117,7 +132,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Overcommitting without small rest breaks",
     ],
     bookConceptHook:
-      "Spleen Qi transformation & transportation, nourishing Middle Jiao energy, and daily rhythm",
+      "The Spleen System (p. 43), Digestive Issues (p. 124), Congee (p. 187), and Booster and Builder Tea (p. 206)",
   },
   {
     id: "liver-qi-stagnation",
@@ -129,7 +144,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "feeling irritable, tense, or quick to sigh",
       "tightness along the ribs or shoulders",
       "lump-in-the-throat feeling",
-      "PMS mood swings or breast tenderness",
+      "PMS mood swings or painful periods",
       "bloating that flares with stress",
     ],
     tongueClues: "Often normal or slightly dusky/red on the edges with a thin coating.",
@@ -139,18 +154,18 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Does gentle movement like a walk help you feel noticeably lighter?",
     ],
     foodsToFavor: [
-      "Fresh leafy greens and gently bitter vegetables (arugula, bok choy, celery)",
+      "Fresh leafy greens and gently bitter vegetables (Special Sauté, p. 191)",
       "Aromatic, moving foods: citrus peel, mint, basil, radish, fennel",
       "Light, balanced meals rather than heavy late-night dinners",
     ],
     teasAndWarmers: [
-      "Rosebud tea or chrysanthemum-mint tea",
-      "Warm water with a slice of orange/tangerine peel (chen pi style)",
+      "Calming and Cooling Tea (p. 208)",
+      "Rosebud tea or warm water with a slice of citrus peel",
       "Chamomile tea in the evening",
     ],
     dailyHabits: [
       "Take a 15-minute brisk walk or stretch between work blocks to move Qi",
-      "Gentle side-body stretching and slow exhales through the mouth",
+      "Gentle side-body stretching, meditation, or Qigong (p. 84)",
       "Journal or vent briefly instead of bottling up small frustrations",
     ],
     thingsToEaseBackOn: [
@@ -158,7 +173,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Sitting motionless for hours while stressed",
     ],
     bookConceptHook:
-      "Smooth flow of Liver Qi, emotional-physical connection, and aromatic/moving herbs",
+      "The Liver System (p. 34), Seven Emotions (p. 72), Stress (p. 169), and Painful Periods (p. 166)",
   },
   {
     id: "yin-deficiency",
@@ -181,18 +196,18 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
     ],
     foodsToFavor: [
       "Moistening, gentle foods: pear, apple, sesame seeds, tofu, mushrooms",
-      "Hydrating soups and stewed fruits (like poached pear)",
+      "Hydrating soups and rice water (p. 195)",
       "Dark leafy greens and cooling-neutral grains like barley or rice",
     ],
     teasAndWarmers: [
-      "Poached pear broth or warm chrysanthemum-goji tea",
+      "Calming and Cooling Tea (p. 208)",
       "Room-temp or warm water sipped steadily throughout the day",
-      "Mild lily bulb or chamomile infusion before bed",
+      "Mild chrysanthemum-goji or chamomile infusion before bed",
     ],
     dailyHabits: [
       "Aim to wind down earlier—late nights quietly drain Yin",
       "Swap screens for dim light, reading, or calm breathing an hour before bed",
-      "Keep stress-release practices gentle rather than over-heating",
+      "Keep stress-release practices gentle (acupressure or meditation, Ch. 4)",
     ],
     thingsToEaseBackOn: [
       "Spicy, heavily fried, or overly drying foods",
@@ -200,7 +215,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Pushing through late-night exhaustion with screens",
     ],
     bookConceptHook:
-      "Yin nourishment, empty heat vs. excess heat, and restorative sleep timing",
+      "Yin & Yang (p. 21), Insomnia (p. 148), Menopause (p. 158), and Calming and Cooling Tea (p. 208)",
   },
   {
     id: "blood-deficiency",
@@ -224,12 +239,12 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
     ],
     foodsToFavor: [
       "Deeply nourishing, cooked dark foods: beets, spinach, black beans, black sesame",
-      "Dates (jujubes), goji berries, eggs, bone or mushroom broth",
+      "Red dates (jujubes), goji berries (p. 218), mulberries (p. 220), bone broth (p. 198)",
       "Warm, easy-to-digest meals so the body can actually absorb nutrients",
     ],
     teasAndWarmers: [
+      "Booster and Builder Tea (p. 206)",
       "Warm red date (jujube) & goji berry tea",
-      "Gentle nettle or warm ginger-date infusion",
     ],
     dailyHabits: [
       "Take eye breaks from screens (TCM links Liver Blood to the eyes)",
@@ -241,7 +256,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Skipping meals or eating mostly cold/raw convenience snacks",
     ],
     bookConceptHook:
-      "Blood building via the Spleen, Heart Shen and sleep, and nourishing foods",
+      "Three Treasures: Jing, Shen, Qi & Blood (p. 26), Vertigo (p. 177), Hair Loss (p. 131), and Goji Berries (p. 218) / Mulberries (p. 220)",
   },
   {
     id: "dampness-spleen",
@@ -268,9 +283,8 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Warm soups instead of heavy creamy dishes",
     ],
     teasAndWarmers: [
-      "Warm roasted barley tea",
-      "Ginger + tangerine peel (or lemon peel) infusion",
-      "Warm mint-ginger tea after a heavy meal",
+      "Light as a Feather Tea (p. 210)",
+      "Warm roasted barley tea or ginger + citrus peel infusion",
     ],
     dailyHabits: [
       "Keep meals simpler and stop eating around 80% full",
@@ -282,14 +296,14 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
       "Eating large meals late in the evening",
     ],
     bookConceptHook:
-      "Dampness, Spleen transformation, and food choices that lighten the Middle Jiao",
+      "The Spleen System (p. 43), The Six Evils (p. 69), Digestive Issues (p. 124), and Light as a Feather Tea (p. 210)",
   },
 ];
 
 export function formatKnowledgeForPrompt(): string {
   const bookHeader = BOOK_SOURCE.notesReady
-    ? `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}.\nBook Excerpts / Notes:\n${BOOK_SOURCE.customNotes}`
-    : `Primary Book Reference: NOT YET PROVIDED ("${BOOK_SOURCE.title}"). Ground explanations in gentle classical TCM concepts (Yin/Yang, Qi, Blood, Shen, organ-system patterns, food energetics) and invite the user to look up the matching concept in her own book—never fabricate fake page numbers or fake quotes.`;
+    ? `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}.\nReference Map:\n${BOOK_SOURCE.customNotes}\nWhen suggesting concepts in her book, reference the matching chapter/section/page numbers above naturally—never invent quotes or page numbers not listed here.`
+    : `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}. Ground explanations in gentle classical TCM concepts and never fabricate fake page numbers or quotes.`;
 
   const patternSummary = CORE_TCM_PATTERNS.map(
     (p) =>

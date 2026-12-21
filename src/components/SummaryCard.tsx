@@ -16,24 +16,34 @@ function SectionList({
   icon,
   title,
   items,
-  tint,
 }: {
   icon: React.ReactNode;
   title: string;
   items: string[];
-  tint: string;
 }) {
   if (items.length === 0) return null;
   return (
-    <div className={`rounded-xl border border-[#ece3d6] p-3.5 ${tint}`}>
-      <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4b453c]">
+    <div
+      className="border-t pt-3"
+      style={{ borderColor: "var(--hairline)" }}
+    >
+      <h4
+        className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]"
+        style={{ color: "var(--accent)" }}
+      >
         {icon}
         {title}
       </h4>
-      <ul className="space-y-1.5 text-sm leading-relaxed text-[#3a3630]">
+      <ul
+        className="space-y-1.5 text-sm leading-relaxed"
+        style={{ color: "var(--text-primary)" }}
+      >
         {items.map((item, idx) => (
-          <li key={idx} className="flex items-start gap-2">
-            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7c9473]" />
+          <li key={idx} className="flex items-start gap-2.5">
+            <span
+              className="mt-2 h-1 w-1 shrink-0"
+              style={{ backgroundColor: "var(--accent)" }}
+            />
             <span>{item}</span>
           </li>
         ))}
@@ -44,81 +54,89 @@ function SectionList({
 
 export function SummaryCard({ card }: { card: TcmSummaryCard }) {
   return (
-    <div className="mt-3 overflow-hidden rounded-2xl border border-[#d7cfc0] bg-[#fffdf9] shadow-sm">
-      {/* Header */}
-      <div className="border-b border-[#e9e0d3] bg-gradient-to-r from-[#eef3eb] via-[#f7f3eb] to-[#f7ede4] px-5 py-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4f6f52]">
+    <div
+      className="mt-5 border-t-2 border-b pt-4 pb-5"
+      style={{
+        borderTopColor: "var(--accent)",
+        borderBottomColor: "var(--hairline)",
+        backgroundColor: "var(--surface-tint)",
+      }}
+    >
+      <div className="px-4 sm:px-5">
+        <div
+          className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em]"
+          style={{ color: "var(--accent)" }}
+        >
           <Sparkles className="h-3.5 w-3.5" />
           TCM Reflection Summary
         </div>
-        <h3 className="mt-1 font-serif text-xl font-semibold text-[#2a332a]">
+        <h3
+          className="mt-1 font-serif text-2xl font-semibold sm:text-3xl"
+          style={{ color: "var(--text-primary)" }}
+        >
           {card.likelyPattern}
         </h3>
-        <p className="mt-1 text-xs text-[#645d52]">{card.confidenceNote}</p>
+        <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+          {card.confidenceNote}
+        </p>
 
         {card.alternativePatterns.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-[#5b554c]">
-            <span className="font-medium">Also worth keeping in mind:</span>
-            {card.alternativePatterns.map((alt) => (
-              <span
-                key={alt}
-                className="rounded-full border border-[#dfd6c7] bg-white/70 px-2.5 py-0.5"
-              >
-                {alt}
-              </span>
-            ))}
-          </div>
+          <p
+            className="mt-2 text-xs"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <span className="font-medium">Also worth keeping in mind: </span>
+            {card.alternativePatterns.join(" · ")}
+          </p>
         )}
-      </div>
 
-      {/* Body */}
-      <div className="space-y-3 p-4 sm:p-5">
         {card.symptomsNoted.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-[#6b6357]">
-              Clues noted:
+          <p
+            className="mt-3 text-xs"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <span className="font-semibold uppercase tracking-[0.12em]">
+              Clues noted:{" "}
             </span>
-            {card.symptomsNoted.map((symptom) => (
-              <span
-                key={symptom}
-                className="rounded-full bg-[#efeae1] px-2.5 py-1 text-xs font-medium text-[#464138]"
-              >
-                {symptom}
-              </span>
-            ))}
-          </div>
+            {card.symptomsNoted.join(" · ")}
+          </p>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <SectionList
-            icon={<Utensils className="h-3.5 w-3.5 text-[#5a7659]" />}
+            icon={<Utensils className="h-3.5 w-3.5" />}
             title="Foods to favor"
             items={card.foodsToFavor}
-            tint="bg-[#f9fbf8]"
           />
           <SectionList
-            icon={<Coffee className="h-3.5 w-3.5 text-[#b06d44]" />}
+            icon={<Coffee className="h-3.5 w-3.5" />}
             title="Gentle teas & warmers"
             items={card.teasAndWarmers}
-            tint="bg-[#fcf8f3]"
           />
           <SectionList
-            icon={<Leaf className="h-3.5 w-3.5 text-[#5a7659]" />}
+            icon={<Leaf className="h-3.5 w-3.5" />}
             title="Daily habits"
             items={card.dailyHabits}
-            tint="bg-[#f9fbf8]"
           />
           <SectionList
-            icon={<MinusCircle className="h-3.5 w-3.5 text-[#9c6443]" />}
+            icon={<MinusCircle className="h-3.5 w-3.5" />}
             title="Ease back on"
             items={card.thingsToEaseBackOn}
-            tint="bg-[#fcf7f2]"
           />
         </div>
 
         {card.bookConcepts.length > 0 && (
-          <div className="rounded-xl border border-[#e3dacb] bg-[#f7f2e9] px-3.5 py-3 text-sm text-[#433c33]">
-            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#70583c]">
+          <div
+            className="mt-5 border-t pt-3 text-sm"
+            style={{
+              borderColor: "var(--hairline)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <div
+              className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]"
+              style={{ color: "var(--accent-peach)" }}
+            >
               <BookOpen className="h-3.5 w-3.5" />
               In her TCM book
             </div>
@@ -131,8 +149,15 @@ export function SummaryCard({ card }: { card: TcmSummaryCard }) {
         )}
 
         {card.whenToSeeDoctor.length > 0 && (
-          <div className="rounded-xl border border-[#eadcc6] bg-[#fefaf2] px-3.5 py-3 text-sm text-[#5c4829]">
-            <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#8c6122]">
+          <div
+            className="mt-4 border-l-2 px-3.5 py-2 text-sm"
+            style={{
+              borderColor: "var(--alert-caution-border)",
+              backgroundColor: "var(--alert-caution-bg)",
+              color: "var(--alert-caution-text)",
+            }}
+          >
+            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]">
               <Stethoscope className="h-3.5 w-3.5" />
               When to check with a doctor
             </div>
@@ -146,8 +171,11 @@ export function SummaryCard({ card }: { card: TcmSummaryCard }) {
           </div>
         )}
 
-        <p className="flex items-center gap-2 pt-1 text-xs italic text-[#6b6357]">
-          <Feather className="h-3.5 w-3.5 shrink-0 text-[#7c9473]" />
+        <p
+          className="mt-4 flex items-center gap-2 text-xs italic"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          <Feather className="h-3.5 w-3.5 shrink-0" />
           {card.gentleNote}
         </p>
       </div>

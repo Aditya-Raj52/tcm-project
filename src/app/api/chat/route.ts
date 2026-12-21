@@ -3,13 +3,16 @@ import Anthropic from "@anthropic-ai/sdk";
 import { evaluateSafety } from "@/lib/tcm/safety";
 import { buildSystemPrompt } from "@/lib/tcm/system-prompt";
 import { runOfflineDemo } from "@/lib/tcm/offline-demo";
-import type { TcmApiRequest, TcmApiResponse, TcmSummaryCard } from "@/lib/tcm/types";
+import type {
+  AiMode,
+  SafetyAlert,
+  TcmApiRequest,
+  TcmApiResponse,
+  TcmSummaryCard,
+} from "@/lib/tcm/types";
 
-export const runtime = "nodejs";
-
-function parseClaudeJson(rawText: string): Partial<TcmApiResponse> | null {
+function parseJsonPayload(rawText: string): Partial<TcmApiResponse> | null {
   const trimmed = rawText.trim();
-  // Strip markdown code fences if Claude happens to include them
   const unfenced = trimmed
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/i, "")
@@ -60,6 +63,101 @@ function normalizeSummaryCard(card: unknown): TcmSummaryCard | null {
   };
 }
 
+function buildResponsePayload(
+  rawText: string,
+  deterministicSafety: SafetyAlert | null,
+  mode: AiMode
+): TcmApiResponse {
+  const parsed = parseJsonPayload(rawText);
+
+  const modelSafety = parsed?.safetyAlert ?? null;
+  const mergedSafety =
+    modelSafety?.severity === "urgent"
+      ? modelSafety
+      : deterministicSafety ?? modelSafety;
+
+  const validStages = new Set([
+    "gathering",
+    "pattern_check",
+    "summary",
+    "safety_alert",
+  ]);
+
+  const stage =
+    mergedSafety?.severity === "urgent"
+      ? "safety_alert"
+      : parsed?.stage && validStages.has(parsed.stage)
+        ? parsed.stage
+        : "gathering";
+
+  return {
+    reply:
+      typeof parsed?.reply === "string" && parsed.reply.trim()
+        ? parsed.reply.trim()
+        : rawText.trim() ||
+          "I'm here with you. Could you tell me a little more about what you're noticing?",
+    stage,
+    gatheredSymptoms: Array.isArray(parsed?.gatheredSymptoms)
+      ? parsed.gatheredSymptoms.filter((s): s is string => typeof s === "string")
+      : [],
+    safetyAlert: mergedSafety,
+    summaryCard:
+      stage === "safety_alert" ? null : normalizeSummaryCard(parsed?.summaryCard),
+    mode,
+  };
+}
+
+async function callGroq(
+  apiKey: string,
+  messages: Array<{ role: "user" | "assistant"; content: string }>
+): Promise<string> {
+  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.6,
+      max_tokens: 1400,
+      response_format: { type: "json_object" },
+      messages: [{ role: "system", content: buildSystemPrompt() }, ...messages],
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Groq API error (${res.status}): ${errText}`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+
+  return data.choices?.[0]?.message?.content ?? "";
+}
+
+async function callClaude(
+  apiKey: string,
+  messages: Array<{ role: "user" | "assistant"; content: string }>
+): Promise<string> {
+  const client = new Anthropic({ apiKey });
+  const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-20250514";
+
+  const response = await client.messages.create({
+    model,
+    max_tokens: 1400,
+    system: buildSystemPrompt(),
+    messages,
+  });
+
+  const textBlock = response.content.find((block) => block.type === "text");
+  return textBlock && "text" in textBlock ? textBlock.text : "";
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as TcmApiRequest;
@@ -78,7 +176,7 @@ export async function POST(request: NextRequest) {
           typeof m.content === "string" &&
           m.content.trim().length > 0
       )
-      .slice(-24) // keep recent context bounded
+      .slice(-24)
       .map((m) => ({
         role: m.role,
         content: m.content.trim().slice(0, 4000),
@@ -94,10 +192,22 @@ export async function POST(request: NextRequest) {
     const latestUserMessage =
       [...sanitizedMessages].reverse().find((m) => m.role === "user")?.content ?? "";
 
-    // 1. Hard deterministic safety net runs BEFORE the AI model
+    // 1. Hard deterministic safety net runs BEFORE any AI model
     const deterministicSafety = evaluateSafety(latestUserMessage);
 
-    // For urgent red flags, respond immediately without waiting on an external model
+    const groqKey = process.env.GROQ_API_KEY?.trim();
+    const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+
+    const activeGroq = groqKey && groqKey !== "your_groq_api_key_here";
+    const activeClaude =
+      anthropicKey && anthropicKey !== "your_anthropic_api_key_here";
+
+    const activeMode: AiMode = activeGroq
+      ? "groq"
+      : activeClaude
+        ? "claude"
+        : "offline-demo";
+
     if (deterministicSafety?.severity === "urgent") {
       const urgentPayload: TcmApiResponse = {
         reply: `Thank you for telling me right away. ${deterministicSafety.guidance}\n\nPlease pause on TCM wellness suggestions for now and focus on getting medical care promptly. If someone is nearby, let them know how you're feeling.`,
@@ -105,70 +215,29 @@ export async function POST(request: NextRequest) {
         gatheredSymptoms: [],
         safetyAlert: deterministicSafety,
         summaryCard: null,
-        mode: process.env.ANTHROPIC_API_KEY ? "claude" : "offline-demo",
+        mode: activeMode,
       };
       return NextResponse.json(urgentPayload);
     }
 
-    const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
-
-    // 2. If no API key is configured yet, run the local demo engine
-    if (!apiKey || apiKey === "your_anthropic_api_key_here") {
-      return NextResponse.json(runOfflineDemo(sanitizedMessages, deterministicSafety));
+    // 2. Groq (free tier default)
+    if (activeGroq) {
+      const rawText = await callGroq(groqKey, sanitizedMessages);
+      return NextResponse.json(
+        buildResponsePayload(rawText, deterministicSafety, "groq")
+      );
     }
 
-    // 3. Call Claude API securely from the server
-    const client = new Anthropic({ apiKey });
-    const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-20250514";
+    // 3. Optional Anthropic Claude fallback
+    if (activeClaude) {
+      const rawText = await callClaude(anthropicKey, sanitizedMessages);
+      return NextResponse.json(
+        buildResponsePayload(rawText, deterministicSafety, "claude")
+      );
+    }
 
-    const response = await client.messages.create({
-      model,
-      max_tokens: 1400,
-      system: buildSystemPrompt(),
-      messages: sanitizedMessages,
-    });
-
-    const textBlock = response.content.find((block) => block.type === "text");
-    const rawText = textBlock && "text" in textBlock ? textBlock.text : "";
-    const parsed = parseClaudeJson(rawText);
-
-    const modelSafety = parsed?.safetyAlert ?? null;
-    const mergedSafety =
-      modelSafety?.severity === "urgent"
-        ? modelSafety
-        : deterministicSafety ?? modelSafety;
-
-    const validStages = new Set([
-      "gathering",
-      "pattern_check",
-      "summary",
-      "safety_alert",
-    ]);
-
-    const stage =
-      mergedSafety?.severity === "urgent"
-        ? "safety_alert"
-        : parsed?.stage && validStages.has(parsed.stage)
-          ? parsed.stage
-          : "gathering";
-
-    const payload: TcmApiResponse = {
-      reply:
-        typeof parsed?.reply === "string" && parsed.reply.trim()
-          ? parsed.reply.trim()
-          : rawText.trim() ||
-            "I'm here with you. Could you tell me a little more about what you're noticing?",
-      stage,
-      gatheredSymptoms: Array.isArray(parsed?.gatheredSymptoms)
-        ? parsed.gatheredSymptoms.filter((s): s is string => typeof s === "string")
-        : [],
-      safetyAlert: mergedSafety,
-      summaryCard:
-        stage === "safety_alert" ? null : normalizeSummaryCard(parsed?.summaryCard),
-      mode: "claude",
-    };
-
-    return NextResponse.json(payload);
+    // 4. Local demo mode when no API key is configured yet
+    return NextResponse.json(runOfflineDemo(sanitizedMessages, deterministicSafety));
   } catch (error) {
     console.error("TCM chat API error:", error);
     return NextResponse.json(

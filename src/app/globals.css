@@ -1,20 +1,88 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-sans: var(--font-body), ui-serif, Georgia, serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-script: var(--font-script), "Brush Script MT", cursive;
 }
 
-body {
-  background-color: #faf6f0;
-  background-image: radial-gradient(circle at 12% 8%, rgba(206, 219, 198, 0.35), transparent 40%),
-    radial-gradient(circle at 88% 15%, rgba(235, 214, 191, 0.32), transparent 42%);
+/* Light mode: airy light-green to light-peach gradient */
+:root,
+[data-theme="light"] {
+  --bg-gradient: linear-gradient(
+    138deg,
+    #dff0e1 0%,
+    #ecf4e6 30%,
+    #f9eee3 68%,
+    #f8dac8 100%
+  );
+  --text-primary: #252922;
+  --text-secondary: #58564d;
+  --text-muted: #767065;
+  --hairline: rgba(58, 70, 56, 0.16);
+  --accent: #3f6344;
+  --accent-soft: rgba(79, 111, 82, 0.12);
+  --accent-peach: #b56647;
+  --surface-tint: rgba(255, 252, 248, 0.42);
+  --user-bubble: rgba(63, 99, 68, 0.13);
+  --alert-urgent-bg: rgba(180, 58, 58, 0.1);
+  --alert-urgent-border: #a83838;
+  --alert-urgent-text: #731f1f;
+  --alert-caution-bg: rgba(184, 121, 34, 0.1);
+  --alert-caution-border: #a66c1d;
+  --alert-caution-text: #6e4510;
+  --mic-live: #c24136;
+  color-scheme: light;
+}
+
+/* Dark mode: deep black with rich vermilion hue and a subtle touch of blue */
+[data-theme="dark"] {
+  --bg-gradient: radial-gradient(
+      ellipse at 18% 12%,
+      rgba(196, 56, 36, 0.28) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 86% 24%,
+      rgba(42, 74, 128, 0.26) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 52% 92%,
+      rgba(162, 42, 28, 0.22) 0%,
+      transparent 52%
+    ),
+    linear-gradient(155deg, #0b0708 0%, #190909 48%, #0c0e16 100%);
+  --text-primary: #f5ece6;
+  --text-secondary: #d4c1b7;
+  --text-muted: #a6918a;
+  --hairline: rgba(245, 215, 200, 0.18);
+  --accent: #e56a4f;
+  --accent-soft: rgba(229, 106, 79, 0.15);
+  --accent-peach: #7da0d6;
+  --surface-tint: rgba(20, 10, 12, 0.42);
+  --user-bubble: rgba(229, 106, 79, 0.18);
+  --alert-urgent-bg: rgba(214, 62, 48, 0.18);
+  --alert-urgent-border: #eb6a56;
+  --alert-urgent-text: #ffd6cf;
+  --alert-caution-bg: rgba(224, 165, 72, 0.14);
+  --alert-caution-border: #e0a548;
+  --alert-caution-text: #ffe4b5;
+  --mic-live: #ff6b52;
+  color-scheme: dark;
+}
+
+.app-canvas {
+  min-height: 100vh;
+  background-image: var(--bg-gradient);
   background-attachment: fixed;
+  color: var(--text-primary);
+  transition: color 0.35s ease;
 }
 
-/* Soft warm scrollbar */
+/* Soft minimal scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -22,10 +90,105 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d8cfc2;
-  border-radius: 9999px;
+  background: var(--hairline);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #bfb3a2;
+/* Blooming flower animations */
+@keyframes bloom-unfold {
+  0% {
+    opacity: 0;
+    transform: scale(0.18) rotate(-18deg);
+  }
+  60% {
+    opacity: 0.95;
+    transform: scale(1.04) rotate(2deg);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes petal-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(3.2deg) translateY(-5px);
+  }
+}
+
+@keyframes stamen-glow {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) translateX(0px) rotate(0deg);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(115px) translateX(28px) rotate(140deg);
+  }
+}
+
+.flower-bloom {
+  transform-origin: center;
+  animation: bloom-unfold 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    petal-sway 7.5s ease-in-out 1.9s infinite;
+  opacity: 0;
+}
+
+.flower-delay-1 {
+  animation-delay: 0.1s, 2s;
+}
+
+.flower-delay-2 {
+  animation-delay: 0.45s, 2.35s;
+}
+
+.flower-delay-3 {
+  animation-delay: 0.8s, 2.7s;
+}
+
+.flower-delay-4 {
+  animation-delay: 1.1s, 3s;
+}
+
+.flower-delay-5 {
+  animation-delay: 1.45s, 3.35s;
+}
+
+.stamen-pulse {
+  transform-origin: center;
+  animation: stamen-glow 3.6s ease-in-out infinite;
+}
+
+.drifting-petal {
+  animation: petal-drift 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flower-bloom,
+  .stamen-pulse,
+  .drifting-petal {
+    animation: none;
+    opacity: 0.7;
+  }
 }

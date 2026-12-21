@@ -1,23 +1,33 @@
 import type { Metadata } from "next";
-import { DM_Sans, Lora } from "next/font/google";
+import { Alex_Brush, Cormorant_Garamond, Philosopher } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+// Exciting, whimsical Runethia-inspired readable body font
+const bodyFont = Philosopher({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
 });
 
-const lora = Lora({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-lora",
+  variable: "--font-cormorant",
   weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+// UNTOUCHED script font for "Heal yourself with" (Priestacy-style)
+const scriptFont = Alex_Brush({
+  subsets: ["latin"],
+  variable: "--font-script",
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
-  title: "Warmth & Balance — TCM Companion",
+  title: "Heal yourself with THE CHINESE MEDICINE",
   description:
-    "A gentle Traditional Chinese Medicine (TCM) chat companion for reflecting on everyday symptoms, patterns, warm foods, teas, and daily habits.",
+    "A gentle Traditional Chinese Medicine (TCM) chat companion inspired by Heal Yourself with Traditional Chinese Medicine by Dr. Lily Choi & Bess Koutroumanis.",
 };
 
 export default function RootLayout({
@@ -26,8 +36,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${lora.variable}`}>
-      <body className="font-sans antialiased bg-[#faf6f0] text-[#2c2a26] selection:bg-[#d8e3d5] selection:text-[#233224]">
+    <html
+      lang="en"
+      className={`${bodyFont.variable} ${cormorant.variable} ${scriptFont.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased overflow-x-hidden">
         {children}
       </body>
     </html>

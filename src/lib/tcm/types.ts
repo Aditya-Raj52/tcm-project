@@ -26,6 +26,8 @@ export interface TcmSummaryCard {
   gentleNote: string;
 }
 
+export type AiMode = "groq" | "claude" | "offline-demo";
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -35,7 +37,7 @@ export interface ChatMessage {
   gatheredSymptoms?: string[];
   safetyAlert?: SafetyAlert | null;
   summaryCard?: TcmSummaryCard | null;
-  mode?: "claude" | "offline-demo";
+  mode?: AiMode;
 }
 
 export interface TcmApiRequest {
@@ -48,5 +50,5 @@ export interface TcmApiResponse {
   gatheredSymptoms: string[];
   safetyAlert: SafetyAlert | null;
   summaryCard: TcmSummaryCard | null;
-  mode: "claude" | "offline-demo";
+  mode: AiMode;
 }

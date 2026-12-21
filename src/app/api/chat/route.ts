@@ -107,11 +107,28 @@ function buildResponsePayload(
   };
 }
 
-async function callGroq(
+const GROQ_FALLBACK_MODELS = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+];
+
+async function requestGroqCompletion(
   apiKey: string,
-  messages: Array<{ role: "user" | "assistant"; content: string }>
-): Promise<string> {
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  model: string,
+  messages: Array<{ role: "user" | "assistant"; content: string }>,
+  useJsonFormat: boolean
+): Promise<{ ok: true; content: string } | { ok: false; status: number; errText: string }> {
+  const payload: Record<string, unknown> = {
+    model,
+    temperature: 0.6,
+    max_tokens: 1400,
+    messages: [{ role: "system", content: buildSystemPrompt() }, ...messages],
+  };
+
+  if (useJsonFormat) {
+    payload.response_format = { type: "json_object" };
+  }
 
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
@@ -119,25 +136,81 @@ async function callGroq(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.6,
-      max_tokens: 1400,
-      response_format: { type: "json_object" },
-      messages: [{ role: "system", content: buildSystemPrompt() }, ...messages],
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Groq API error (${res.status}): ${errText}`);
+    return { ok: false, status: res.status, errText };
   }
 
   const data = (await res.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
   };
 
-  return data.choices?.[0]?.message?.content ?? "";
+  return { ok: true, content: data.choices?.[0]?.message?.content ?? "" };
+}
+
+async function callGroq(
+  apiKey: string,
+  messages: Array<{ role: "user" | "assistant"; content: string }>
+): Promise<string> {
+  const configuredModel = process.env.GROQ_MODEL?.trim();
+  const candidates = Array.from(
+    new Set([
+      ...(configuredModel ? [configuredModel] : []),
+      ...GROQ_FALLBACK_MODELS,
+    ])
+  );
+
+  let lastError = "No Groq model succeeded.";
+
+  for (const model of candidates) {
+    // First attempt with strict JSON mode
+    const firstTry = await requestGroqCompletion(apiKey, model, messages, true);
+    if (firstTry.ok) return firstTry.content;
+
+    const lowerErr = firstTry.errText.toLowerCase();
+
+    // Invalid key or rate limit -> stop immediately with a clear error
+    if (firstTry.status === 401 || firstTry.status === 403) {
+      throw new Error(
+        "Groq API key was rejected (401/403). Double-check GROQ_API_KEY in your Vercel Environment Variables."
+      );
+    }
+    if (firstTry.status === 429) {
+      throw new Error(
+        "Groq free-tier rate limit reached right now. Please wait a few seconds and try again."
+      );
+    }
+
+    // If model rejected json_object format specifically, retry once without it
+    if (
+      firstTry.status === 400 &&
+      (lowerErr.includes("response_format") || lowerErr.includes("json"))
+    ) {
+      const secondTry = await requestGroqCompletion(apiKey, model, messages, false);
+      if (secondTry.ok) return secondTry.content;
+      lastError = `Groq (${model}): ${secondTry.status} ${secondTry.errText}`;
+      continue;
+    }
+
+    // If model is retired/decommissioned/not found, automatically try the next active model
+    if (
+      firstTry.status === 404 ||
+      lowerErr.includes("decommission") ||
+      lowerErr.includes("model_not_found") ||
+      lowerErr.includes("does not exist")
+    ) {
+      console.warn(`Groq model "${model}" unavailable, trying fallback...`);
+      lastError = `Groq (${model}): ${firstTry.status} ${firstTry.errText}`;
+      continue;
+    }
+
+    lastError = `Groq (${model}): ${firstTry.status} ${firstTry.errText}`;
+  }
+
+  throw new Error(lastError);
 }
 
 async function callClaude(
@@ -240,12 +313,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(runOfflineDemo(sanitizedMessages, deterministicSafety));
   } catch (error) {
     console.error("TCM chat API error:", error);
-    return NextResponse.json(
-      {
-        error:
-          "Something went wrong reaching the TCM companion. Please try again in a moment.",
-      },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error &&
+      (error.message.includes("GROQ_API_KEY") ||
+        error.message.includes("rate limit"))
+        ? error.message
+        : "Something went wrong reaching the TCM companion. Please try again in a moment.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -302,7 +302,7 @@ export const CORE_TCM_PATTERNS: TcmPatternEntry[] = [
 
 export function formatKnowledgeForPrompt(): string {
   const bookHeader = BOOK_SOURCE.notesReady
-    ? `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}.\nReference Map:\n${BOOK_SOURCE.customNotes}\nWhen suggesting concepts in her book, reference the matching chapter/section/page numbers above naturally—never invent quotes or page numbers not listed here.`
+    ? `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}.\nReference Map:\n${BOOK_SOURCE.customNotes}\nWhen suggesting concepts in the book, reference the matching chapter/section/page numbers above naturally—never invent quotes or page numbers not listed here.`
     : `Primary Book Reference: "${BOOK_SOURCE.title}" by ${BOOK_SOURCE.author}. Ground explanations in gentle classical TCM concepts and never fabricate fake page numbers or quotes.`;
 
   const patternSummary = CORE_TCM_PATTERNS.map(
